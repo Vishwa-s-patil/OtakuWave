@@ -79,7 +79,13 @@ else if(tab!='home')html=grid({series:'Series',movies:'Movies',anime:'Anime',car
 else html=rows.map(([h,f],n)=>{const a=pool.filter(f);return a.length?`<h2>${h}<button data-more="${n}">View more</button></h2><div class="row">${a.map(card).join('')}</div>`:''}).join('')||grid('Titles',[]);
 $('out').innerHTML=html;
 $('nav').innerHTML=[['home','⌂','Home'],['search','⌕','Search'],['series','▤','Series'],['movies','▶','Movies'],['anime','✦','Anime'],['cartoon','☺','Cartoon']].map(([k,i,n])=>`<button class="${k==tab?'on':''}" data-tab="${k}"><span>${i}</span>${n}</button>`).join('');
+},{
+  name: "Demon Slayer: Kimetsu no Yaiba Infinity Castle",
+  image: "https://animesalt.cx/movies/demon-slayer-kimetsu-no-yaiba-infinity-castle/",
+  type: "movies",
+  genres: ["Action", "Adventure", "Drama", "Historical", "Shounen", "Supernatural"]
 }
+
 function open(i){const x=items[i];$('dlg').innerHTML=`${art(x)}<h3>${x.t}</h3><p>${x.studio}, ${x.year}. Audio: ${x.langs.join(', ')}.</p><div class="b"><button class="go" data-save="${i}">${saved.includes(i)?'Remove from my list':'Add to my list'}</button><button data-close>Close</button></div>`;if(!$('dlg').open)$('dlg').showModal()}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
 if(b.id=='heroBtn')open(0);
