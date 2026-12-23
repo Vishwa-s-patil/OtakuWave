@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Amberwave</title>
+<meta name="claude:search" content="Amberwave is a demo anime streaming home screen with a glowing orange design. Browse poster rows, filter by language, studio or type, search, and keep a watchlist. Titles are invented placeholders.">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;color-scheme:dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#8f2f00;--deep:#5c1c00;--ember:#e25a00;--sun:#ffb21c;--cream:#fff1dc}
+*{box-sizing:inherit;margin:0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{font-family:Outfit,system-ui,sans-serif;color:var(--cream);background:linear-gradient(180deg,#b84300,var(--bg) 40%,var(--deep));padding-bottom:84px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:#b84300;z-index:10}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;gap:12px;align-items:center;padding:12px 16px;background:#a33a00ee}
+header b{font-size:1.2rem;font-weight:800}
+input{flex:1;min-width:0;max-width:320px;margin-left:auto;font:inherit;color:var(--cream);background:#0003;border:1px solid #fff3;border-radius:99px;padding:8px 14px}
+input::placeholder{color:#fff1dcaa}
+.hero{position:relative;overflow:hidden;min-height:320px;padding:48px 20px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:12px;background:linear-gradient(160deg,#ffb21c,#e25a00 65%,#b84300)}
+.hero::before{content:"";position:absolute;width:230px;height:230px;border-radius:50%;right:-30px;top:20px;background:#ffe3a0;box-shadow:0 0 90px 40px #ffcf5c99}
+.hero::after{content:"";position:absolute;left:-20%;right:-20%;bottom:-130px;height:200px;border-radius:50%;background:#a33a00;transform:rotate(-5deg)}
+.hero>*{position:relative;z-index:1;text-shadow:0 2px 14px #5c1c00aa}
+h1{font-size:clamp(2.6rem,11vw,5rem);line-height:.95;font-weight:800;max-width:9ch}
+button{font:inherit;color:inherit;cursor:pointer;background:#ffffff1c;border:1px solid #ffd27a66;border-radius:99px;padding:8px 16px;white-space:nowrap}
+button.on,.go{background:linear-gradient(90deg,#e25a00,#ffb21c);border-color:#ffe0a0;box-shadow:0 0 16px #ffb21c99;font-weight:600}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.chips,.row{display:flex;gap:10px;overflow-x:auto;padding:8px 16px;scrollbar-width:none}
+h2{display:flex;justify-content:space-between;align-items:center;margin:22px 16px 4px;padding-left:10px;border-left:3px solid var(--sun);font-size:1.15rem}
+h2 button{font-size:.8rem;padding:4px 12px}
+.row{scroll-snap-type:x mandatory;scroll-padding:16px}
+.card{flex:0 0 calc((100% - 30px)/3.3);max-width:170px;scroll-snap-align:start;padding:0;border:0;background:none;border-radius:8px;text-align:left;white-space:normal}
+.art{display:block;position:relative;aspect-ratio:2/3;border-radius:8px;overflow:hidden;border:1px solid #ffd27a88}
+.art i{position:absolute;font-style:normal;font-size:.65rem;background:#000a;padding:2px 7px;border-radius:99px}
+.art i:first-child{top:5px;left:5px}.art i+i{bottom:5px;left:5px}
+.art::after{content:"▶";position:absolute;inset:0;display:grid;place-items:center;font-size:1.6rem;background:#3a100088;opacity:0;transition:opacity .2s}
+.card:hover .art::after,.card:focus-visible .art::after{opacity:1}
+.card span.t{display:block;font-size:.82rem;margin-top:5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:12px;padding:8px 16px}
+.grid .card{max-width:none}
+.empty{padding:30px 16px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;justify-content:space-around;background:#4a1600f5;border-top:1px solid #ffb21c55;padding:6px 2px calc(6px + env(safe-area-inset-bottom,0px))}
+nav button{border:0;background:none;box-shadow:none;padding:4px;font-size:.62rem;border-radius:8px}
+nav span{display:block;font-size:1.2rem}
+nav button.on{background:#ffb21c33}
+dialog{margin:auto;width:min(360px,92vw);border:1px solid var(--sun);border-radius:18px;background:#7a2800;color:var(--cream);padding:20px}
+dialog::backdrop{background:#200800bb;backdrop-filter:blur(5px)}
+dialog .art{width:140px;margin-bottom:12px}
+dialog p{margin:6px 0 16px}
+dialog div.b{display:flex;gap:8px;flex-wrap:wrap}
+</style></head><body>
+<header><b>Amberwave</b><input id="q" type="search" placeholder="Search titles" aria-label="Search titles"></header>
+<main>
+<section class="hero" id="hero"><h1>Ember Voyage</h1><p>A young navigator chases a sun that never sets.</p><button class="go" id="heroBtn">View details</button></section>
+<div class="chips" id="langs" aria-label="Language"></div>
+<div class="chips" id="studios" aria-label="Studio"></div>
+<div id="out"></div>
+</main>
+<nav id="nav"></nav>
+<dialog id="dlg"></dialog>
+<script>
+const L=['All','Hindi','Tamil','Telugu','English','Japanese'],S=['All studios','Sunforge','Koi Works','Lantern','Driftline'];
+const names=['Ember Voyage','Paper Ronin','Skyline Kitsune','Tidecaller','Iron Blossom','Comet Courier','Moss & Magic','Night Bazaar','Rocket Otter','Glass Samurai','Thunder Bakery','Star Orchard','Pocket Dragons','Last Lighthouse','Neon Monsoon'];
+const items=names.map((t,i)=>({t,i,type:['series','movies','cartoon'][i%3],s:1+i%4,ep:3+i*2%11,studio:S[1+i%4],langs:['Japanese','English',L[1+i%3]],year:2026-i%4}));
+const rows=[['Fresh drops',x=>x.i<8],['On-air series',x=>x.type=='series'],['New anime arrivals',x=>x.year>=2025],['Just in: cartoon series',x=>x.type=='cartoon'],['Latest anime movies',x=>x.type=='movies']];
+let saved=[];try{saved=JSON.parse(localStorage.getItem('aw-list'))||[]}catch{}
+let lang='All',studio=S[0],tab='home',more=null;
+const $=id=>document.getElementById(id);
+const art=x=>{const h=12+x.i*23%36;return `<span class="art" style="background:radial-gradient(circle at ${25+x.i*17%55}% 30%,#ffe3a0 0 13%,transparent 14%),linear-gradient(${150+x.i*11%60}deg,hsl(${h} 100% 55%),hsl(${h-14} 90% 20%) 75%)">${x.type=='movies'?'':`<i>Season ${x.s}</i><i>EP ${x.ep}</i>`}</span>`};
+const card=x=>`<button class="card" data-i="${x.i}">${art(x)}<span class="t">${x.t}</span></button>`;
+function chips(id,list,cur){$(id).innerHTML=list.map(v=>`<button class="${v==cur?'on':''}" aria-pressed="${v==cur}" data-v="${v}">${v}</button>`).join('')}
+function draw(){
+chips('langs',L,lang);chips('studios',S,studio);
+const q=$('q').value.trim().toLowerCase();
+const pool=items.filter(x=>(lang=='All'||x.langs.includes(lang))&&(studio==S[0]||x.studio==studio)&&x.t.toLowerCase().includes(q));
+const grid=(h,a,back)=>`<h2>${h}${back?'<button data-more="">Back</button>':''}</h2>`+(a.length?`<div class="grid">${a.map(card).join('')}</div>`:`<p class="empty">${tab=='list'?'Your list is empty. Open a title and add it.':'No titles match. Try another filter or search.'}</p>`);
+$('hero').hidden=!(tab=='home'&&!q&&more===null);
+let html;
+if(more!==null){html=grid(rows[more][0],pool.filter(rows[more][1]),true)}
+else if(tab=='list')html=grid('My list',pool.filter(x=>saved.includes(x.i)));
+else if(q||tab=='search')html=grid(q?'Search results':'All titles',pool);
+else if(tab!='home')html=grid({series:'Series',movies:'Movies',cartoon:'Cartoons'}[tab],pool.filter(x=>x.type==tab));
+else html=rows.map(([h,f],n)=>{const a=pool.filter(f);return a.length?`<h2>${h}<button data-more="${n}">View more</button></h2><div class="row">${a.map(card).join('')}</div>`:''}).join('')||grid('Titles',[]);
+$('out').innerHTML=html;
+$('nav').innerHTML=[['home','⌂','Home'],['search','⌕','Search'],['series','▤','Series'],['movies','▶','Movies'],['cartoon','☺','Cartoons'],['list','♥','My list']].map(([k,i,n])=>`<button class="${k==tab?'on':''}" data-tab="${k}"><span>${i}</span>${n}</button>`).join('');
+}
+function open(i){const x=items[i];$('dlg').innerHTML=`${art(x)}<h3>${x.t}</h3><p>${x.studio}, ${x.year}. Audio: ${x.langs.join(', ')}.</p><div class="b"><button class="go" data-save="${i}">${saved.includes(i)?'Remove from my list':'Add to my list'}</button><button data-close>Close</button></div>`;if(!$('dlg').open)$('dlg').showModal()}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+if(b.id=='heroBtn')open(0);
+else if(d.i)open(+d.i);
+else if(d.save){const i=+d.save;saved=saved.includes(i)?saved.filter(v=>v!=i):[...saved,i];try{localStorage.setItem('aw-list',JSON.stringify(saved))}catch{}open(i);draw()}
+else if('close'in d)$('dlg').close();
+else if(d.tab){tab=d.tab;more=null;$('q').value='';draw();scrollTo(0,0);if(tab=='search')$('q').focus()}
+else if('more'in d){more=d.more===''?null:+d.more;draw();scrollTo(0,0)}
+else if(d.v){L.includes(d.v)?lang=d.v:studio=d.v;draw()}});
+$('q').addEventListener('input',()=>{more=null;draw()});
+draw();
+</script></body></html>
